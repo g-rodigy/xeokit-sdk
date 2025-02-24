@@ -68,6 +68,9 @@ class DistanceMeasurement extends Component {
         this._clickable             = channel(false,                     false);
         this._labelsOnWires         = channel(cfg.labelsOnWires,         plugin.defaultLabelsOnWires);
         this._useRotationAdjustment = channel(cfg.useRotationAdjustment, plugin.useRotationAdjustment);
+        
+        this._labelsUnitVisible     = false;
+        this._labelsApproximateVisible = false;
 
         this._axesBasis = math.identityMat4();
         this.approximate = cfg.approximate;
@@ -200,7 +203,7 @@ class DistanceMeasurement extends Component {
 
             const metrics = this.plugin.viewer.scene.metrics;
             const scale = metrics.scale;
-            const unit = metrics.unitsInfo[metrics.units].abbrev;
+            const unit = this.labelsUnitVisible ? metrics.unitsInfo[metrics.units].abbrev : '';
 
             const setAxisLabelCoords = (label, a, b, offsetIdx) => {
                 if (this._labelsOnWires.get()) {
@@ -209,7 +212,13 @@ class DistanceMeasurement extends Component {
                     label.setPosOnWire(p0, p1, offsetIdx * 35, 0);
                 }
             };
-            const unitStr = len => (this._approximate ? " ~ " : " = ") + len.toFixed(2) + unit;
+            // const unitStr = len => (this._approximate ? " ~ " : " = ") + len.toFixed(2) + unit;
+            const unitStr = len => (
+                (this.labelsApproximateVisible
+                    ? this._approximate ? " ~ " : " = "
+                    : ''
+                ) + len.toFixed(0) + unit
+            )
 
             this._xAxisWire.setEnds(p0, xEnd);
             setAxisLabelCoords(this._xAxisLabel, p0, xEnd, 1);
@@ -677,6 +686,43 @@ class DistanceMeasurement extends Component {
      */
     get clickable() {
         return this._clickable.get();
+    }
+
+    /**
+     * @type {Boolean}
+     */
+    set labelsApproximateVisible(value) {
+        if (value === undefined)
+            return
+        
+        this._labelsApproximateVisible = Boolean(value);
+        this._update();
+    }
+
+    /**
+     * @type {Boolean}
+     */
+    get labelsApproximateVisible() {
+        return this._labelsApproximateVisible;
+    }
+
+
+    /**
+     * @type {Boolean}
+     */
+    set labelsUnitVisible(value) {
+        if (value === undefined)
+            return
+        
+        this._labelsUnitVisible = Boolean(value);
+        this._update();
+    }
+
+    /**
+     * @type {Boolean}
+     */
+    get labelsUnitVisible() {
+        return this._labelsUnitVisible;
     }
 
     /**
