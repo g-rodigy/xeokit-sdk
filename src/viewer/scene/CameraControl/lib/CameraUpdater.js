@@ -23,6 +23,8 @@ class CameraUpdater {
         let countDown = SCALE_DOLLY_EACH_FRAME; // Decrements on each tick
         let dollyDistFactor = 1.0; // Calculated when countDown is zero
         let followPointerWorldPos = null; // Holds the pointer's World position when configs.followPointer is true
+
+        this._beforePanUpdateCallback = configs.beforePanUpdateCallback || function() {return true}
         
         this._onTick = scene.on("tick", () => {
 
@@ -86,7 +88,8 @@ class CameraUpdater {
                                     followPointerWorldPos = pickController.pickResult.worldPos;
                                     
                                 } else {
-                                    dollyDistFactor = 1.0;
+                                    // dollyDistFactor = 1.0;
+                                    dollyDistFactor = 2.0;
                                     followPointerWorldPos = null;
                                 }
 
@@ -173,40 +176,45 @@ class CameraUpdater {
                 let verticalEye;
                 let verticalLook;
 
-                if (configs.constrainVertical) {
+                if (this._beforePanUpdateCallback(updates)) {
+                    if (configs.constrainVertical) {
 
-                    if (camera.xUp) {
-                        verticalEye = camera.eye[0];
-                        verticalLook = camera.look[0];
-                    } else if (camera.yUp) {
-                        verticalEye = camera.eye[1];
-                        verticalLook = camera.look[1];
-                    } else if (camera.zUp) {
-                        verticalEye = camera.eye[2];
-                        verticalLook = camera.look[2];
+                        if (camera.xUp) {
+                            verticalEye = camera.eye[0];
+                            verticalLook = camera.look[0];
+                        } else if (camera.yUp) {
+                            verticalEye = camera.eye[1];
+                            verticalLook = camera.look[1];
+                        } else if (camera.zUp) {
+                            verticalEye = camera.eye[2];
+                            verticalLook = camera.look[2];
+                        }
+
+                        // tood chekc this for with patch diff for 3 lines below
+                        camera.pan(vec);
+
+                        const eye = camera.eye;
+                        const look = camera.look;
+
+                        if (camera.xUp) {
+                            eye[0] = verticalEye;
+                            look[0] = verticalLook;
+                        } else if (camera.yUp) {
+                            eye[1] = verticalEye;
+                            look[1] = verticalLook;
+                        } else if (camera.zUp) {
+                            eye[2] = verticalEye;
+                            look[2] = verticalLook;
+                        }
+
+                        camera.eye = eye;
+                        camera.look = look;
+
+                        camera.pan(vec);
+
+                    } else {
+                        camera.pan(vec);
                     }
-
-                    camera.pan(vec);
-
-                    const eye = camera.eye;
-                    const look = camera.look;
-
-                    if (camera.xUp) {
-                        eye[0] = verticalEye;
-                        look[0] = verticalLook;
-                    } else if (camera.yUp) {
-                        eye[1] = verticalEye;
-                        look[1] = verticalLook;
-                    } else if (camera.zUp) {
-                        eye[2] = verticalEye;
-                        look[2] = verticalLook;
-                    }
-
-                    camera.eye = eye;
-                    camera.look = look;
-
-                } else {
-                    camera.pan(vec);
                 }
 
                 cursorType = cameraControl._cursors.pan;
@@ -305,6 +313,10 @@ class CameraUpdater {
 
             document.body.style.cursor = cursorType;
         });
+    }
+
+    set beforePanUpdateCallback(callback) {
+        this._beforePanUpdateCallback = callback instanceof Function ? callback : function() {return true}
     }
 
 
