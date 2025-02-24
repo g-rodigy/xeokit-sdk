@@ -152,7 +152,7 @@ class PickController {
         if (this.schedulePickSurface || (this.scheduleSnapOrPick && !this.snapPickResult)) {
             this.pickResult = this._scene.pick({
                 pickSurface: true,
-                pickSurfaceNormal: false,
+                pickSurfaceNormal: true,
                 canvasPos: this.pickCursorPos
             });
             if (this.pickResult) {
@@ -208,6 +208,7 @@ class PickController {
                 pickResult.worldPos = this.snapPickResult.worldPos;
                 pickResult.canvasPos = this.pickCursorPos
                 pickResult.snappedCanvasPos = this.snapPickResult.snappedCanvasPos;
+                pickResult.snappedEdgeDirection = this.snapPickResult.snappedEdgeDirection;
                 this._cameraControl.fire("hoverSnapOrSurface", pickResult, true);
                 this.snapPickResult = null;
             } else {

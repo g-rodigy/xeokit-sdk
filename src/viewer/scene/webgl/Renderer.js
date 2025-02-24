@@ -1520,6 +1520,25 @@ const Renderer = function (scene, options) {
                 return null;
             }
 
+            let snappedEdgeDirection = null
+            let secondWorldPos = null
+
+            if (snapType === "edge" && snapPickResult.length > 1) {
+                const secondSnapPick = snapPickResult[1].result;
+                const secondOrigin = layerParamsSnap[secondSnapPick[3]].origin;
+                const secondScale = layerParamsSnap[secondSnapPick[3]].coordinateScale;
+
+                secondWorldPos = [
+                    secondSnapPick[0] * secondScale[0] + secondOrigin[0],
+                    secondSnapPick[1] * secondScale[1] + secondOrigin[1],
+                    secondSnapPick[2] * secondScale[2] + secondOrigin[2],
+                ];
+
+                snappedEdgeDirection = math.normalizeVec3(
+                    math.subVec3(secondWorldPos, snappedWorldPos)
+                );
+            }
+
             let snappedCanvasPos = null;
 
             if (null !== snappedWorldPos) {
@@ -1539,6 +1558,7 @@ const Renderer = function (scene, options) {
             pickResult.entity = snappedEntity || pickable;
             pickResult.canvasPos = canvasPos || scene.camera.projectWorldPos(worldPos || snappedWorldPos);
             pickResult.snappedCanvasPos = snappedCanvasPos || canvasPos;
+            pickResult.snappedEdgeDirection = snappedEdgeDirection; // todo check
 
             return pickResult;
         };
