@@ -89,7 +89,7 @@ class CameraUpdater {
                                     
                                 } else {
                                     // dollyDistFactor = 1.0;
-                                    dollyDistFactor = 2.0;
+                                    dollyDistFactor = 0.2;
                                     followPointerWorldPos = null;
                                 }
 
@@ -190,7 +190,6 @@ class CameraUpdater {
                             verticalLook = camera.look[2];
                         }
 
-                        // tood chekc this for with patch diff for 3 lines below
                         camera.pan(vec);
 
                         const eye = camera.eye;
